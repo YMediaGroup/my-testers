@@ -322,6 +322,14 @@ jobs:
           sudo iptables -I OUTPUT -m owner --gid-owner noinet ! -o lo -j REJECT
           sudo ip6tables -I OUTPUT -m owner --gid-owner noinet ! -o lo -j REJECT
 
+      # Y Media staff app: the test account's login for the agent, from two secrets. Written on the runner only, under
+      # briefs/ (the agent may read it there): never committed, not under results/ so never uploaded, masked in logs.
+      - name: Test account login (optional)
+        env:
+          STAFF_TEST_USER: ${{ secrets.STAFF_TEST_USER }}
+          STAFF_TEST_PASSWORD: ${{ secrets.STAFF_TEST_PASSWORD }}
+        run: if [ -n "$STAFF_TEST_USER" ]; then printf 'username: %s\npassword: %s\n' "$STAFF_TEST_USER" "$STAFF_TEST_PASSWORD" > briefs/login.txt; fi
+
       - name: Emulator + agent
         uses: reactivecircus/android-emulator-runner@v2
         env:
